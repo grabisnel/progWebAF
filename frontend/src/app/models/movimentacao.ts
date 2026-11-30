@@ -4,7 +4,7 @@ export type TipoMovimentacao = 'receita' | 'despesa';
 /** Formato exato que a API devolve. */
 export interface Movimentacao {
   _id: string;
-  descricao: string;
+  nome: string;
   /** Sempre positivo, em reais. O sinal vem do tipo. */
   valor: number;
   tipo: TipoMovimentacao;

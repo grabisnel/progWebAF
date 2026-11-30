@@ -55,7 +55,7 @@ export class Formulario {
     const nova = {
       tipo: this.tipo,
       valor: valorEmReais,
-      descricao: descricao,
+      nome: descricao,
       categoria: this.tag || SEM_TAG,
     };
     // Quando a API confirmar, limpa os campos (tipo e tag continuam como estavam)

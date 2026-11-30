@@ -100,7 +100,7 @@ export class MovimentacaoService {
     this.fecharAviso();
 
     const copia: NovaMovimentacao = {
-      descricao: alvo.descricao,
+      nome: alvo.nome,
       valor: alvo.valor,
       tipo: alvo.tipo,
       categoria: alvo.categoria,

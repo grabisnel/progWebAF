@@ -17,8 +17,8 @@ describe('App', () => {
     fixture.detectChanges();
     const http = TestBed.inject(HttpTestingController);
     http.expectOne(environment.apiUrl).flush([
-      { _id: '1', descricao: 'Salário', valor: 1000, tipo: 'receita', categoria: 'Trabalho' },
-      { _id: '2', descricao: 'Mercado', valor: 125.9, tipo: 'despesa', categoria: 'Sem tag' },
+      { _id: '1', nome: 'Salário', valor: 1000, tipo: 'receita', categoria: 'Trabalho' },
+      { _id: '2', nome: 'Mercado', valor: 125.9, tipo: 'despesa', categoria: 'Sem tag' },
     ]);
     await fixture.whenStable();
     const html = fixture.nativeElement as HTMLElement;
@@ -59,7 +59,7 @@ describe('App', () => {
     expect(post.request.body).toEqual({
       tipo: 'despesa',
       valor: 1250.9,
-      descricao: 'Aluguel',
+      nome: 'Aluguel',
       categoria: 'Sem tag',
     });
     post.flush({ _id: 'x1', ...post.request.body });

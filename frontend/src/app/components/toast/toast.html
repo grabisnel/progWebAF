@@ -1,6 +1,6 @@
 @if (mov.apagada(); as item) {
   <div class="toast">
-    <span class="texto">Apagado: <strong>{{ item.descricao }}</strong></span>
+    <span class="texto">Apagado: <strong>{{ item.nome }}</strong></span>
     <button type="button" class="desfazer" (click)="mov.desfazer()">Desfazer</button>
     <button type="button" class="fechar" (click)="mov.fecharAviso()">✕</button>
   </div>

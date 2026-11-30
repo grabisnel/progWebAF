@@ -2,7 +2,7 @@
   @for (m of filtro.resultado(); track m._id) {
     <li class="linha" [style.border-left-color]="tags.corDe(m.categoria)">
       <div class="info">
-        <span class="descricao">{{ m.descricao }}</span>
+        <span class="descricao">{{ m.nome }}</span>
         <span class="badge" [style.background]="tags.corDe(m.categoria)">{{ m.categoria }}</span>
       </div>
 

@@ -24,7 +24,7 @@ export class FiltroService {
     }
     const texto = this.busca().trim().toLowerCase();
     if (texto !== '') {
-      lista = lista.filter((m) => m.descricao.toLowerCase().includes(texto));
+      lista = lista.filter((m) => m.nome.toLowerCase().includes(texto));
     }
     return lista;
   }
