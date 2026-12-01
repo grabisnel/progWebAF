@@ -1,32 +1,25 @@
-<div class="pagina">
-  <header class="cabecalho">
-    <h1 class="marca">Gestor Financeiro</h1>
-  </header>
+<header>
+  <h1 class="marca">Gestor Financeiro</h1>
+</header>
 
-  <main>
-    <app-resumo />
+<main>
+  <app-resumo />
 
-    @if (mov.erro()) {
-      <div class="aviso-erro">
-        <span>{{ mov.erro() }}</span>
-        <button type="button" class="botao-icone" (click)="mov.erro.set('')">
-          ✕
-        </button>
-      </div>
-    }
-
-    <div class="colunas">
-      <aside class="coluna-form">
-        <app-formulario />
-      </aside>
-
-      <section class="cartao extrato">
-        <h2 class="titulo-extrato">Extrato</h2>
-        <app-filtros />
-        <app-lista />
-      </section>
+  @if (movimentacaoService.erro()) {
+    <div class="aviso-erro">
+      <span>{{ movimentacaoService.erro() }}</span>
+      <button type="button" class="botao-icone" (click)="fecharErro()">
+        ✕
+      </button>
     </div>
-  </main>
-</div>
+  }
 
-<app-toast />
+  <div class="colunas">
+    <app-formulario />
+
+    <section class="cartao extrato">
+      <h2>Extrato</h2>
+      <app-lista />
+    </section>
+  </div>
+</main>

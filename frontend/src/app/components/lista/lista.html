@@ -1,41 +1,72 @@
+<div class="segmentado filtro-tipo">
+  <button type="button" [class]="{ ativo: filtroTipo === 'todas' }" (click)="filtroTipo = 'todas'">Todas</button>
+  <button type="button" class="entrada" [class]="{ ativo: filtroTipo === 'receita' }" (click)="filtroTipo = 'receita'">Entradas</button>
+  <button type="button" class="saida" [class]="{ ativo: filtroTipo === 'despesa' }" (click)="filtroTipo = 'despesa'">Saídas</button>
+</div>
+
+<div class="filtro-categorias">
+  @for (categoria of movimentacaoService.categorias(); track categoria._id) {
+    <button type="button" class="chip-categoria" [class]="{ ativo: estaMarcada(categoria.nome) }"
+      [style.border-color]="categoria.cor" [style.background]="estaMarcada(categoria.nome) ? categoria.cor : null"
+      (click)="alternarCategoria(categoria.nome)">
+      <span class="ponto-cor" [style.background]="estaMarcada(categoria.nome) ? 'white' : categoria.cor"></span>
+      {{ categoria.nome }}
+    </button>
+  }
+</div>
+
+<div class="rodape-filtros">
+  <span class="contador">{{ movimentacoesFiltradas().length }} {{ movimentacoesFiltradas().length === 1 ? 'movimentação' : 'movimentações' }}</span>
+  @if (temFiltroAtivo()) {
+    <button type="button" class="botao-link" (click)="limparFiltros()">limpar filtros</button>
+  }
+</div>
+
 <ul class="lista">
-  @for (m of filtro.resultado(); track m._id) {
-    <li class="linha" [style.border-left-color]="tags.corDe(m.categoria)">
-      <div class="info">
-        <span class="descricao">{{ m.descricao }}</span>
-        <span class="badge" [style.background]="tags.corDe(m.categoria)">{{ m.categoria }}</span>
-      </div>
-
-      @if (m.tipo === 'receita') {
-        <span class="valor num valor-entrada">+{{ m.valor | currency: 'BRL' }}</span>
-      } @else {
-        <span class="valor num valor-saida">−{{ m.valor | currency: 'BRL' }}</span>
-      }
-
-      <button
-        type="button"
-        class="botao-icone"
-        (click)="mov.excluir(m)"
-      >
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
-          <path
-            d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"
-            stroke="currentColor"
-            stroke-width="1.8"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          />
-        </svg>
-      </button>
-    </li>
-  } @empty {
-    <!-- Lista vazia: escolhe a mensagem certa -->
-    @if (mov.carregando()) {
-      <li class="vazio">Carregando…</li>
-    } @else if (mov.movimentacoes().length === 0) {
-      <li class="vazio">Nenhuma movimentação ainda. Registre a primeira no formulário.</li>
+  @for (movimentacao of movimentacoesFiltradas(); track movimentacao._id) {
+    @if (idEmEdicao === movimentacao._id) {
+      <li class="linha-edicao">
+        <div class="segmentado">
+          <button type="button" class="entrada" [class]="{ ativo: tipoEdicao === 'receita' }" (click)="tipoEdicao = 'receita'">Entrada</button>
+          <button type="button" class="saida" [class]="{ ativo: tipoEdicao === 'despesa' }" (click)="tipoEdicao = 'despesa'">Saída</button>
+        </div>
+        <input class="controle edicao-nome" type="text" maxlength="80" [(ngModel)]="nomeEdicao" />
+        <input class="controle numero-tabular edicao-valor" type="number" min="0.01" step="0.01" [(ngModel)]="valorEdicao" />
+        <input class="controle edicao-data" type="date" [(ngModel)]="dataEdicao" />
+        <select class="controle edicao-categoria" [(ngModel)]="categoriaEdicao">
+          <option value="">Escolha...</option>
+          @for (categoria of movimentacaoService.categorias(); track categoria._id) {
+            <option [value]="categoria.nome">{{ categoria.nome }}</option>
+          }
+        </select>
+        <p class="erro-campo">{{ erroEdicao }}</p>
+        <span class="acoes">
+          <button type="button" class="botao-link" (click)="salvarEdicao()">Salvar</button>
+          <button type="button" class="botao-link" (click)="cancelarEdicao()">Cancelar</button>
+        </span>
+      </li>
     } @else {
-      <li class="vazio">Nada bate com esse filtro.</li>
+      <li class="linha-movimentacao" [style.border-left-color]="movimentacaoService.corDaCategoria(movimentacao.categoria)">
+        <div class="detalhes">
+          <span class="descricao">{{ movimentacao.nome }}</span>
+          <span class="badge" [style.background]="movimentacaoService.corDaCategoria(movimentacao.categoria)">{{ movimentacao.categoria }}</span>
+          <span>{{ formatarDataBr(movimentacao.data) }}</span>
+        </div>
+
+        @if (movimentacao.tipo === 'receita') {
+          <span class="valor numero-tabular valor-entrada">+R$ {{ movimentacao.valor.toFixed(2) }}</span>
+        } @else {
+          <span class="valor numero-tabular valor-saida">−R$ {{ movimentacao.valor.toFixed(2) }}</span>
+        }
+
+        <span class="acoes">
+          <button type="button" class="botao-link" (click)="iniciarEdicao(movimentacao)">Editar</button>
+          <button type="button" class="botao-link" (click)="excluir(movimentacao._id)">Excluir</button>
+        </span>
+      </li>
     }
+  }
+  @if (movimentacoesFiltradas().length === 0) {
+    <li class="vazio">Nenhuma movimentação.</li>
   }
 </ul>

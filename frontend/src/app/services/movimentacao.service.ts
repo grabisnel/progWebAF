@@ -1,136 +1,108 @@
 import { HttpClient } from '@angular/common/http';
-import { Injectable, signal } from '@angular/core';
-import { environment } from '../../environments/environment';
-import { Movimentacao, NovaMovimentacao } from '../models/movimentacao';
+import { Injectable, inject } from '@angular/core';
 
-const ERRO_SERVIDOR = 'Não foi possível falar com o servidor.';
+export interface Movimentacao {
+  _id: string;
+  nome: string;
+  valor: number;
+  tipo: string;
+  categoria: string;
+  data: string;
+}
 
-// Serviço das movimentações. É o ÚNICO lugar que conversa com a API.
-// Também guarda a lista, para todos os componentes enxergarem os mesmos dados
-// (igual ao CarrinhoService dos exercícios).
-//
-// Por que "signal"? No Angular 22, quando a resposta da API chega, a tela só
-// atualiza sozinha se o dado estiver num signal.
-//   Ler:   this.movimentacoes()
-//   Trocar: this.movimentacoes.set(novaLista)
+export interface Categoria {
+  _id: string;
+  nome: string;
+  cor: string;
+}
+
 @Injectable({ providedIn: 'root' })
 export class MovimentacaoService {
-  private url = environment.apiUrl;
+  private http = inject(HttpClient);
+  private urlApi = 'http://localhost:8000/api';
 
-  movimentacoes = signal<Movimentacao[]>([]); // na ordem em que vieram da API
-  carregando = signal(true);
-  salvando = signal(false);
-  erro = signal(''); // '' = sem erro
-  apagada = signal<Movimentacao | null>(null); // para o aviso "Apagado: ..."
+  private listaMovimentacoes: Movimentacao[] = [];
+  private listaCategorias: Categoria[] = [];
+  private erroAtual = '';
 
-  private timerAviso: number | undefined;
-
-  constructor(private http: HttpClient) {}
-
-  // ---------- Leitura ----------
-
-  // Mais recente primeiro
-  listar(): Movimentacao[] {
-    return [...this.movimentacoes()].reverse();
+  movimentacoes(): Movimentacao[] {
+    return this.listaMovimentacoes;
   }
 
-  // Os totais são em CENTAVOS (número inteiro) para não dar erro de arredondamento
+  categorias(): Categoria[] {
+    return this.listaCategorias;
+  }
+
+  erro(): string {
+    return this.erroAtual;
+  }
+
+  carregar(): void {
+    this.http.get<Movimentacao[]>(`${this.urlApi}/movimentacoes`).subscribe({
+      next: (movimentacoes) => (this.listaMovimentacoes = movimentacoes),
+      error: () => (this.erroAtual = 'Não foi possível carregar as movimentações.'),
+    });
+    this.http.get<Categoria[]>(`${this.urlApi}/categorias`).subscribe({
+      next: (categorias) => (this.listaCategorias = categorias),
+      error: () => (this.erroAtual = 'Não foi possível carregar as categorias.'),
+    });
+  }
+
+  limparErro(): void {
+    this.erroAtual = '';
+  }
+
+  adicionar(dados: object): void {
+    this.http.post(`${this.urlApi}/movimentacoes`, dados).subscribe({
+      next: () => this.carregar(),
+      error: () => (this.erroAtual = 'Não foi possível salvar.'),
+    });
+  }
+
+  atualizar(id: string, dados: object): void {
+    this.http.put(`${this.urlApi}/movimentacoes/${id}`, dados).subscribe({
+      next: () => this.carregar(),
+      error: () => (this.erroAtual = 'Não foi possível salvar.'),
+    });
+  }
+
+  remover(id: string): void {
+    this.http.delete(`${this.urlApi}/movimentacoes/${id}`).subscribe({
+      next: () => this.carregar(),
+      error: () => (this.erroAtual = 'Não foi possível excluir.'),
+    });
+  }
+
+  criarCategoria(nome: string, cor: string): void {
+    this.http.post(`${this.urlApi}/categorias`, { nome, cor }).subscribe({
+      next: () => this.carregar(),
+      error: (falha) =>
+        (this.erroAtual = falha.status === 409 ? 'Já existe uma categoria com esse nome.' : 'Não foi possível criar a categoria.'),
+    });
+  }
+
+  corDaCategoria(nomeCategoria: string): string {
+    const encontrada = this.listaCategorias.find((categoria) => categoria.nome === nomeCategoria);
+    return encontrada ? encontrada.cor : '#4a4f57';
+  }
+
   totalEntradas(): number {
-    return this.somar('receita');
+    return this.somarPorTipo('receita');
   }
 
   totalSaidas(): number {
-    return this.somar('despesa');
+    return this.somarPorTipo('despesa');
   }
 
   saldo(): number {
-    return this.totalEntradas() - this.totalSaidas();
+    return Math.round((this.totalEntradas() - this.totalSaidas()) * 100) / 100;
   }
 
-  // ---------- Chamadas à API ----------
-
-  // GET /api/movimentacoes
-  carregar(): void {
-    this.carregando.set(true);
-    this.http.get<Movimentacao[]>(this.url).subscribe({
-      next: (lista) => {
-        this.movimentacoes.set(lista);
-        this.carregando.set(false);
-      },
-      error: () => {
-        this.carregando.set(false);
-        this.erro.set(ERRO_SERVIDOR + ' As movimentações não foram carregadas.');
-      },
-    });
-  }
-
-  // POST /api/movimentacoes
-  // "depoisDeSalvar" é uma função que o formulário manda para limpar os campos.
-  adicionar(nova: NovaMovimentacao, depoisDeSalvar: () => void): void {
-    this.salvando.set(true);
-    this.http.post<Movimentacao>(this.url, nova).subscribe({
-      next: (criada) => {
-        this.movimentacoes.set([...this.movimentacoes(), criada]);
-        this.erro.set('');
-        depoisDeSalvar();
-        this.salvando.set(false);
-      },
-      error: () => {
-        this.salvando.set(false);
-        this.erro.set(ERRO_SERVIDOR + ' A movimentação não foi salva.');
-      },
-    });
-  }
-
-  // DELETE /api/movimentacoes/:id
-  excluir(alvo: Movimentacao): void {
-    this.http.delete(`${this.url}/${alvo._id}`).subscribe({
-      next: () => {
-        this.movimentacoes.set(this.movimentacoes().filter((m) => m._id !== alvo._id));
-        this.mostrarAviso(alvo);
-      },
-      error: () => this.erro.set(ERRO_SERVIDOR + ' A movimentação não foi apagada.'),
-    });
-  }
-
-  // "Desfazer" = criar de novo a movimentação apagada (a API dá um _id novo)
-  desfazer(): void {
-    const alvo = this.apagada();
-    if (!alvo) return;
-    this.fecharAviso();
-
-    const copia: NovaMovimentacao = {
-      descricao: alvo.descricao,
-      valor: alvo.valor,
-      tipo: alvo.tipo,
-      categoria: alvo.categoria,
-    };
-    this.http.post<Movimentacao>(this.url, copia).subscribe({
-      next: (criada) => this.movimentacoes.set([...this.movimentacoes(), criada]),
-      error: () => this.erro.set(ERRO_SERVIDOR + ' Não deu pra desfazer.'),
-    });
-  }
-
-  // ---------- Aviso "Apagado" (some sozinho em 6 segundos) ----------
-
-  fecharAviso(): void {
-    clearTimeout(this.timerAviso);
-    this.apagada.set(null);
-  }
-
-  private mostrarAviso(m: Movimentacao): void {
-    clearTimeout(this.timerAviso);
-    this.apagada.set(m);
-    this.timerAviso = setTimeout(() => this.apagada.set(null), 6000);
-  }
-
-  private somar(tipo: 'receita' | 'despesa'): number {
+  private somarPorTipo(tipo: string): number {
     let soma = 0;
-    for (const m of this.movimentacoes()) {
-      if (m.tipo === tipo) {
-        soma += Math.round(m.valor * 100);
-      }
+    for (const movimentacao of this.listaMovimentacoes) {
+      if (movimentacao.tipo === tipo) soma += movimentacao.valor;
     }
-    return soma;
+    return Math.round(soma * 100) / 100;
   }
 }
