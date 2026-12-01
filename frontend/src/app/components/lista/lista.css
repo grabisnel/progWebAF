@@ -1,11 +1,16 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
 .lista {
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-/* A cor da borda esquerda vem da tag (definida no HTML) */
-.linha {
+.linha-movimentacao {
   display: grid;
   grid-template-columns: 1fr auto auto;
   align-items: center;
@@ -15,15 +20,15 @@
   border-left: 3px solid;
 }
 
-.linha:last-child {
+.linha-movimentacao:last-child {
   border-bottom: 0;
 }
 
-.linha:hover {
+.linha-movimentacao:hover {
   background: var(--superficie-2);
 }
 
-.info {
+.detalhes {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -45,4 +50,81 @@
   padding: 40px 16px;
   text-align: center;
   color: var(--texto-suave);
+}
+
+.linha-edicao {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 8px 12px 14px;
+  border-bottom: 1px solid var(--borda);
+  background: var(--superficie-2);
+}
+
+.edicao-nome {
+  flex: 1 1 160px;
+}
+
+.edicao-valor {
+  flex: 0 1 110px;
+}
+
+.edicao-data,
+.edicao-categoria {
+  flex: 0 1 150px;
+}
+
+.linha-edicao .erro-campo {
+  flex-basis: 100%;
+}
+
+.filtro-tipo {
+  max-width: 300px;
+}
+
+.filtro-categorias {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.chip-categoria {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 12px;
+  border: 1px solid;
+  border-radius: 999px;
+  background: var(--superficie);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.chip-categoria.ativo {
+  color: white;
+}
+
+.ponto-cor {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+.rodape-filtros {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+}
+
+.contador {
+  font-size: 0.8125rem;
+  color: var(--texto-suave);
+}
+
+.acoes {
+  display: flex;
+  gap: 12px;
 }

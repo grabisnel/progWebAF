@@ -1,4 +1,3 @@
-/* Tokens do tema: claro/escuro automático via light-dark() */
 :root {
   color-scheme: light dark;
 
@@ -44,7 +43,6 @@ body {
 
 h1,
 h2,
-h3,
 p {
   margin: 0;
 }
@@ -61,20 +59,24 @@ select {
   outline-offset: 2px;
 }
 
-.num {
+.numero-tabular {
   font-variant-numeric: tabular-nums;
 }
 
 
-/* Cartão base */
 .cartao {
   background: var(--superficie);
   border: 1px solid var(--borda);
   border-radius: var(--raio);
   box-shadow: var(--sombra);
+  padding: 20px;
 }
 
-/* Campos de formulário */
+.cartao h2 {
+  font-size: 1rem;
+  font-weight: 700;
+}
+
 .rotulo {
   display: block;
   font-size: 0.8125rem;
@@ -103,17 +105,12 @@ select {
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--foco) 25%, transparent);
 }
 
-.controle.invalido {
-  border-color: var(--saida);
-}
-
 .erro-campo {
   margin-top: 6px;
   font-size: 0.8125rem;
   color: var(--saida);
 }
 
-/* Botões */
 .botao {
   display: inline-flex;
   align-items: center;
@@ -132,11 +129,6 @@ select {
 
 .botao:hover {
   opacity: 0.88;
-}
-
-.botao:disabled {
-  opacity: 0.55;
-  cursor: progress;
 }
 
 .botao-secundario {
@@ -179,7 +171,6 @@ select {
   color: var(--saida);
 }
 
-/* Alternador segmentado (Entrada/Saída, Todas/Entradas/Saídas) */
 .segmentado {
   display: flex;
   gap: 4px;
@@ -219,7 +210,6 @@ select {
   color: var(--saida);
 }
 
-/* Badge de tag: fundo na cor da tag (todas as cores da paleta passam AA com texto branco) */
 .badge {
   display: inline-flex;
   align-items: center;

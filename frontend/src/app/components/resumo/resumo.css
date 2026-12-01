@@ -20,46 +20,38 @@
   line-height: 1.05;
 }
 
-.cards {
+.totais {
   display: flex;
   flex-wrap: wrap;
   gap: 12px;
 }
 
-.card {
+.total {
   display: flex;
   flex-direction: column;
   gap: 2px;
   min-width: 180px;
   padding: 14px 18px;
-  border-left-width: 4px;
+  color: #fff;
 }
 
-.card-rotulo {
+.total-rotulo {
   font-size: 0.8125rem;
   font-weight: 600;
-  color: var(--texto-suave);
+  opacity: 0.85;
 }
 
-.card-valor {
+.total-valor {
   font-size: 1.25rem;
   font-weight: 700;
 }
 
-.card-entrada {
-  border-left-color: var(--entrada);
-  background: var(--entrada-fundo);
+.total-entrada {
+  border-color: #1d7044;
+  background: #1d7044;
 }
 
-.card-entrada .card-valor {
-  color: var(--entrada);
-}
-
-.card-saida {
-  border-left-color: var(--saida);
-  background: var(--saida-fundo);
-}
-
-.card-saida .card-valor {
-  color: var(--saida);
+.total-saida {
+  border-color: #b42318;
+  background: #b42318;
 }
