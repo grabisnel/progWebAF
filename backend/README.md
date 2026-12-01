@@ -34,17 +34,19 @@ Base: `http://localhost:8000/api`
 ### Movimentações
 
 ```ts
-{ _id: string, nome: string, valor: number, tipo: 'receita' | 'despesa', categoria: string | null }
+{ _id: string, nome: string, valor: number, tipo: 'receita' | 'despesa', categoria: string | null, data: string }
 ```
 
 - `valor` sempre positivo (mínimo `0.01`); o `tipo` define se entra ou sai.
+- `data` obrigatória, string de data ISO (ex.: `"2026-12-02"`).
 - `categoria` é o **nome** de uma categoria (ou `null` para "sem tag").
 
 | Método | Rota | Descrição | Sucesso |
 |---|---|---|---|
-| GET | `/movimentacoes` | lista, mais recentes primeiro | `200` |
+| GET | `/movimentacoes` | lista, por `data` mais recente primeiro | `200` |
 | GET | `/movimentacoes/kpis` | totais gerais `{ entradas, saidas, saldo }` | `200` |
-| POST | `/movimentacoes` | cria `{ nome, valor, tipo, categoria? }` | `201` + objeto criado |
+| POST | `/movimentacoes` | cria `{ nome, valor, tipo, categoria?, data }` | `201` + objeto criado |
+| PUT | `/movimentacoes/:id` | atualiza `{ nome, valor, tipo, categoria?, data }` | `200` + objeto atualizado |
 | DELETE | `/movimentacoes/:id` | exclui | `204` |
 
 Filtros do GET (query string, opcionais, combináveis):
@@ -77,7 +79,7 @@ Corpo sempre `{ erro: string }`.
 | Status | Quando |
 |---|---|
 | `400` | campo obrigatório ausente, valor inválido, id malformado ou JSON inválido |
-| `404` | movimentação não encontrada no DELETE |
+| `404` | movimentação não encontrada no PUT ou DELETE |
 | `409` | categoria com nome já existente |
 | `500` | erro inesperado no servidor |
 

@@ -6,6 +6,7 @@ const movimentacaoSchema = new Schema(
     valor: { type: Number, required: true, min: 0.01 },
     tipo: { type: String, required: true, enum: ['receita', 'despesa'] },
     categoria: { type: String, default: null, trim: true },
+    data: { type: Date, required: true },
   },
   { versionKey: false },
 );
